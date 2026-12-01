@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AQUABOT | Smart Water Leakage Detection</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>AQUABOT</h1>
+        <p>Smart Underground Water Leakage Detection Robot</p>
+    </header>
+
+    <!-- CONNECTION STATUS -->
+    <section class="card">
+        <h2>Robot Connection</h2>
+        <p id="connectionStatus">● Disconnected</p>
+        <button id="connectBtn">Connect Robot</button>
+    </section>
+
+    <!-- MOVEMENT CONTROLS -->
+    <div class="controls">
+    <button data-command="FORWARD">↑</button>
+
+    <div>
+        <button data-command="LEFT">←</button>
+        <button data-command="STOP">■</button>
+        <button data-command="RIGHT">→</button>
+    </div>
+
+    <button data-command="BACKWARD">↓</button>
+    </div>
+
+    <!-- SENSOR CONTROL -->
+    <section class="card">
+        <h2>Sensor Lifting Control</h2>
+
+        <button data-command="SENSOR_UP">Sensor UP</button>
+
+<button data-command="SENSOR_DOWN">Sensor DOWN</button>
+
+<button data-command="SENSOR_STOP">Stop Sensor</button>
+    </section>
+
+    <!-- LIVE MONITORING -->
+    <section class="card">
+        
+        <h2>Live Monitoring</h2>
+
+        <p id="commandStatus">Last Command: None</p>
+        <p>Soil Moisture: <span id="moistureValue">--</span></p>
+
+        <p>Leakage Status: <span id="leakStatus">Waiting for data</span></p>
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

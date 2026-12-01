@@ -1,0 +1,115 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* PAGE */
+body {
+    font-family: Arial, sans-serif;
+    background: #080f1e;
+    color: white;
+    padding: 30px;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+header h1 {
+    font-size: 42px;
+    color: #00d4ff;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #9fb3c8;
+    font-size: 15px;
+}
+
+/* DASHBOARD CARDS */
+.card {
+    background: #111c30;
+    border: 1px solid #243650;
+    border-radius: 14px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 212, 255, 0.08);
+}
+
+.card h2 {
+    color: #00d4ff;
+    margin-bottom: 22px;
+    font-size: 21px;
+}
+
+/* BUTTONS */
+button {
+    background: #00bfe8;
+    color: #06111f;
+    border: none;
+    padding: 12px 22px;
+    margin: 7px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #70e7ff;
+    transform: scale(1.04);
+}
+
+/* MOVEMENT CONTROLS */
+.controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.controls button {
+    min-width: 65px;
+    min-height: 48px;
+    font-size: 22px;
+}
+
+/* CONNECTION STATUS */
+#connectionStatus {
+    margin-bottom: 15px;
+    color: #ff6262;
+    font-weight: bold;
+}
+
+/* LIVE MONITORING */
+#moistureValue,
+#leakStatus {
+    color: #00d4ff;
+    font-weight: bold;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 32px;
+    }
+
+    .card {
+        padding: 20px 12px;
+    }
+
+    button {
+        padding: 12px 16px;
+    }
+}
