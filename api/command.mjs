@@ -52,12 +52,20 @@ export default {
         }
       );
 
-      if (!mqttResponse.ok) {
-        return Response.json(
-          { error: "MQTT publishing failed" },
-          { status: 502 }
-        );
-      }
+     if (!mqttResponse.ok) {
+
+    const errorDetails = await mqttResponse.text();
+
+    return Response.json(
+      {
+        error: "MQTT publishing failed",
+        status: mqttResponse.status,
+        details: errorDetails
+      },
+      { status: 502 }
+    );
+
+}
 
       return Response.json({
         success: true,
