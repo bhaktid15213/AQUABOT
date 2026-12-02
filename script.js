@@ -74,13 +74,18 @@ async function sendCommand(command) {
 
         const result = await response.json();
 
-        if (!response.ok) {
+       if (!response.ok) {
 
-            commandStatus.innerText =
-                "Error: " + (result.error || "Command failed");
+    commandStatus.innerText =
+        "Error: " +
+        (result.error || "Command failed") +
+        " | Status: " +
+        (result.status || response.status) +
+        " | Details: " +
+        (result.details || "No details");
 
-            return;
-        }
+    return;
+}
 
         commandStatus.innerText =
             "Last Command: " + command;
