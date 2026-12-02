@@ -1,31 +1,36 @@
 // AQUABOT CONTROL SYSTEM
 
 let isConnected = false;
+let dashboardPin = "";
 
-// HTML ELEMENTS
 const connectBtn = document.getElementById("connectBtn");
-
-const connectionStatus =
-document.getElementById("connectionStatus");
-
-const commandStatus =
-document.getElementById("commandStatus");
-
+const connectionStatus = document.getElementById("connectionStatus");
+const commandStatus = document.getElementById("commandStatus");
 
 // CONNECT BUTTON
 
 connectBtn.addEventListener("click", function() {
 
-    isConnected = !isConnected;
+    if (!isConnected) {
 
-    if (isConnected) {
+        const enteredPin = prompt("Enter your AQUABOT dashboard PIN:");
 
-        connectionStatus.innerText = "● Connected (Demo)";
+        if (!enteredPin) {
+            return;
+        }
+
+        dashboardPin = enteredPin;
+        isConnected = true;
+
+        connectionStatus.innerText = "● Connected";
         connectionStatus.style.color = "#00ff99";
 
         connectBtn.innerText = "Disconnect";
 
     } else {
+
+        isConnected = false;
+        dashboardPin = "";
 
         connectionStatus.innerText = "● Disconnected";
         connectionStatus.style.color = "#ff6262";
@@ -40,20 +45,56 @@ connectBtn.addEventListener("click", function() {
 
 // SEND COMMAND FUNCTION
 
-function sendCommand(command) {
+async function sendCommand(command) {
 
     if (!isConnected) {
-
         commandStatus.innerText =
-        "Please connect the robot first!";
-
+            "Please connect the robot first!";
         return;
     }
 
-    commandStatus.innerText =
-    "Last Command: " + command;
+    commandStatus.innerText = "Sending: " + command + "...";
 
-    console.log("AQUABOT Command:", command);
+    try {
+
+        const response = await fetch("/api/command", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                pin: dashboardPin,
+                command: command
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            commandStatus.innerText =
+                "Error: " + (result.error || "Command failed");
+
+            return;
+        }
+
+        commandStatus.innerText =
+            "Last Command: " + command;
+
+        console.log("AQUABOT:", command);
+
+    } catch (error) {
+
+        commandStatus.innerText =
+            "Connection error!";
+
+        console.error(error);
+
+    }
 
 }
 
@@ -61,7 +102,7 @@ function sendCommand(command) {
 // MOVEMENT BUTTONS
 
 const movementButtons =
-document.querySelectorAll("[data-command]");
+    document.querySelectorAll("[data-command]");
 
 movementButtons.forEach(function(button) {
 
@@ -69,13 +110,26 @@ movementButtons.forEach(function(button) {
 
     if (["FORWARD", "BACKWARD", "LEFT", "RIGHT"].includes(command)) {
 
+        let movementActive = false;
+
         button.addEventListener("pointerdown", function(event) {
+
             event.preventDefault();
-            sendCommand(command);
+
+            if (!movementActive) {
+                movementActive = true;
+                sendCommand(command);
+            }
+
         });
 
         function stopMovement() {
-            sendCommand("STOP");
+
+            if (movementActive) {
+                movementActive = false;
+                sendCommand("STOP");
+            }
+
         }
 
         button.addEventListener("pointerup", stopMovement);
