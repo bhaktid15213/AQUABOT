@@ -41,7 +41,7 @@ export default {
 
       // Publish command to mqtty
       const mqttResponse = await fetch(
-        "https://mqtty.com/api/v1/publish/aquabot-esp32/command",
+        "https://mqtty.com/api/v1/publish/aquabot-website-v2/command",,
         {
           method: "POST",
           headers: {
