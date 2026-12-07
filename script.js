@@ -53,10 +53,34 @@ connectBtn.addEventListener("click", function () {
         console.log("AQUABOT MQTT Connected");
     });
 
-    mqttClient.on("message", function (topic, payload) {
-        console.log("AQUABOT:", topic, payload.toString());
-    });
+   mqttClient.on("message", function (topic, payload) {
 
+    const message = payload.toString();
+
+    console.log("AQUABOT:", topic, message);
+
+    if (topic === "aquabot-website-v2/moisture") {
+
+        document.getElementById("moistureValue").innerText =
+            message + " / 4095";
+
+    }
+
+    if (topic === "aquabot-website-v2/alert") {
+
+        document.getElementById("alertStatus").innerText =
+            message;
+
+    }
+
+    if (topic === "aquabot-website-v2/status") {
+
+        document.getElementById("leakStatus").innerText =
+            message;
+
+    }
+
+});
     mqttClient.on("error", function (error) {
         console.error("MQTT Error:", error);
         connectionStatus.innerText = "● Connection Error";
