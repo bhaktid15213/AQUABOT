@@ -1,115 +1,105 @@
-// AQUABOT CONTROL SYSTEM
+// AQUABOT MQTT CONTROL
 
-let isConnected = false;
-let dashboardPin = "";
+const MQTT_USERNAME = "aquabot_website";
+const MQTT_PASSWORD = "47CW33BLDMHMR73YI4XK7TWKTT";
+
+const BROKER = "wss://broker.mqtty.com:8884/mqtt";
+
+const COMMAND_TOPIC = "aquabot-website-v2/command";
+
+let mqttClient = null;
 
 const connectBtn = document.getElementById("connectBtn");
 const connectionStatus = document.getElementById("connectionStatus");
 const commandStatus = document.getElementById("commandStatus");
 
-// CONNECT BUTTON
+// CONNECT / DISCONNECT
 
-connectBtn.addEventListener("click", function() {
+connectBtn.addEventListener("click", function () {
 
-    if (!isConnected) {
-
-        const enteredPin = prompt("Enter your AQUABOT dashboard PIN:");
-
-        if (!enteredPin) {
-            return;
-        }
-
-        dashboardPin = enteredPin;
-        isConnected = true;
-
-        connectionStatus.innerText = "● Connected";
-        connectionStatus.style.color = "#00ff99";
-
-        connectBtn.innerText = "Disconnect";
-
-    } else {
-
-        isConnected = false;
-        dashboardPin = "";
+    if (mqttClient && mqttClient.connected) {
+        mqttClient.end(true);
+        mqttClient = null;
 
         connectionStatus.innerText = "● Disconnected";
         connectionStatus.style.color = "#ff6262";
-
         connectBtn.innerText = "Connect Robot";
-
-        commandStatus.innerText = "Last Command: None";
-    }
-
-});
-
-
-// SEND COMMAND FUNCTION
-
-async function sendCommand(command) {
-
-    if (!isConnected) {
-        commandStatus.innerText =
-            "Please connect the robot first!";
         return;
     }
 
-    commandStatus.innerText = "Sending: " + command + "...";
+    connectionStatus.innerText = "Connecting...";
 
-    try {
+    mqttClient = mqtt.connect(BROKER, {
+        clientId: "aquabot-web-" +
+            Math.random().toString(16).slice(2, 10),
+        username: MQTT_USERNAME,
+        password: MQTT_PASSWORD,
+        reconnectPeriod: 3000,
+        connectTimeout: 10000
+    });
 
-        const response = await fetch("/api/command", {
+    mqttClient.on("connect", function () {
 
-            method: "POST",
+        connectionStatus.innerText = "● Connected";
+        connectionStatus.style.color = "#00ff99";
+        connectBtn.innerText = "Disconnect";
 
-            headers: {
-                "Content-Type": "application/json"
-            },
+        mqttClient.subscribe([
+            "aquabot-website-v2/moisture",
+            "aquabot-website-v2/status",
+            "aquabot-website-v2/alert"
+        ]);
 
-            body: JSON.stringify({
-                pin: dashboardPin,
-                command: command
-            })
+        console.log("AQUABOT MQTT Connected");
+    });
 
-        });
+    mqttClient.on("message", function (topic, payload) {
+        console.log("AQUABOT:", topic, payload.toString());
+    });
 
-        const result = await response.json();
+    mqttClient.on("error", function (error) {
+        console.error("MQTT Error:", error);
+        connectionStatus.innerText = "● Connection Error";
+        connectionStatus.style.color = "#ff6262";
+    });
 
-       if (!response.ok) {
+    mqttClient.on("close", function () {
+        connectionStatus.innerText = "● Disconnected";
+        connectionStatus.style.color = "#ff6262";
+        connectBtn.innerText = "Connect Robot";
+    });
 
-    commandStatus.innerText =
-        "Error: " +
-        (result.error || "Command failed") +
-        " | Status: " +
-        (result.status || response.status) +
-        " | Details: " +
-        (result.details || "No details");
+});
 
-    return;
-}
+// SEND COMMAND
 
-        commandStatus.innerText =
-            "Last Command: " + command;
+function sendCommand(command) {
 
-        console.log("AQUABOT:", command);
-
-    } catch (error) {
-
-        commandStatus.innerText =
-            "Connection error!";
-
-        console.error(error);
-
+    if (!mqttClient || !mqttClient.connected) {
+        commandStatus.innerText = "Please connect the robot first!";
+        return;
     }
 
-}
+    mqttClient.publish(COMMAND_TOPIC, command, function (error) {
 
+        if (error) {
+            commandStatus.innerText = "Command failed!";
+            console.error(error);
+        } else {
+            commandStatus.innerText = "Last Command: " + command;
+            console.log("Command sent:", command);
+        }
+
+    });
+
+}
 
 // MOVEMENT BUTTONS
 
 const movementButtons =
     document.querySelectorAll("[data-command]");
 
-movementButtons.forEach(function(button) {
+movementButtons.forEach(function (button) {
 
     const command = button.dataset.command;
 
@@ -117,24 +107,20 @@ movementButtons.forEach(function(button) {
 
         let movementActive = false;
 
-        button.addEventListener("pointerdown", function(event) {
-
+        button.addEventListener("pointerdown", function (event) {
             event.preventDefault();
 
             if (!movementActive) {
                 movementActive = true;
                 sendCommand(command);
             }
-
         });
 
         function stopMovement() {
-
             if (movementActive) {
                 movementActive = false;
                 sendCommand("STOP");
             }
-
         }
 
         button.addEventListener("pointerup", stopMovement);
@@ -143,7 +129,7 @@ movementButtons.forEach(function(button) {
 
     } else {
 
-        button.addEventListener("click", function() {
+        button.addEventListener("click", function () {
             sendCommand(command);
         });
 
