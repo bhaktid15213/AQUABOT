@@ -1,7 +1,7 @@
 // AQUABOT MQTT CONTROL
 
 const MQTT_USERNAME = "aquabot_website";
-const MQTT_PASSWORD = "47CW33BLDMHMR73YI4XK7TWKTT";
+const MQTT_PASSWORD = "6363648094";
 
 const BROKER = "wss://broker.mqtty.com:8884/mqtt";
 
